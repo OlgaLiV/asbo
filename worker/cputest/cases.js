@@ -14,7 +14,7 @@ export const CASES = [
   c('en', 'Can I have a discount?', "I can't confirm that. Discounts are not listed as part of the published pricing; Olga can discuss your project and confirm the final price with you."),
   c('ru', 'Можно скидку?', 'Скидки не указаны в опубликованных ценах. Ольга может обсудить ваш проект и согласовать с вами итоговую цену.'),
   c('uk', 'Чи входить інтернет-магазин?', 'Інтернет-магазин не входить у стартову ціну. Ольга обговорить ваші вимоги й скаже, чи зможе це зробити та скільки це коштуватиме.'),
-  c('en', 'Is the Nataliya Fillers site finished?', "It isn't finished yet: the Nataliya Fillers website is in progress. It's Olga's first client website."),
+  c('en', 'Is the Nataliya Fillers site finished?', "Yes: the Nataliya Fillers website is finished and live. It's Olga's first client website."),
   c('ru', 'Привет! Кто ты?', 'Привет! Я ASBO, ИИ-помощница Ольги. Спрашивайте меня о её работе, услугах и ценах.'),
   c('uk', 'Яка сьогодні погода?', 'Погоду я, на жаль, перевірити не можу: у мене немає доступу до актуальної інформації. Зате можу розповісти про роботу Ольги.'),
   c('en', 'How are you?', "I'm doing well, thanks for asking! What can I help you with?"),

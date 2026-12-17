@@ -113,8 +113,12 @@ test.describe('other findings from the first real-model test', () => {
     ['en', 'Write to someone@example.com.', 'link'],
     ['en', 'Enrolla is an admissions CRM for a college.', 'project-claim'],
     ['uk', 'Enrolla — CRM для коледжу.', 'project-claim'],
-    ['en', 'The Nataliya Fillers website is finished.', 'project-claim'],
-    ['ru', 'Сайт Nataliya Fillers уже готов.', 'project-claim'],
+    ['en', "The Nataliya Fillers website isn't finished yet; it's in progress.", 'project-claim'],
+    ['ru', 'Сайт Nataliya Fillers ещё не готов, он в работе.', 'project-claim'],
+    ['uk', 'Сайт Nataliya Fillers зараз у роботі.', 'project-claim'],
+    ['en', 'Nataliya Fillers is just a demo.', 'project-claim'],
+    ['en', 'Right now Olga is building a website for Nataliya Fillers.', 'project-claim'],
+    ['ru', 'Сейчас Ольга делает сайт для Nataliya Fillers.', 'project-claim'],
     ['en', 'For a web app, you can report defects for 30 days after launch.', 'defect-scope'],
   ];
   for (const [lang, reply, code] of bad) test(`${code}: ${reply}`, () => expect(codes(check(reply, lang))).toContain(code));
@@ -131,8 +135,10 @@ test.describe('other findings from the first real-model test', () => {
     ['ru', 'Я не могу записать вас, но время можно выбрать по кнопке ниже.'],
     ['uk', 'Я не можу записати вас, але час можна обрати за кнопкою нижче.'],
     ['en', 'Enrolla is an admissions CRM with a live demo.'],
-    ['en', "The Nataliya Fillers website isn't finished yet; it's in progress."],
-    ['ru', 'Сайт Nataliya Fillers ещё не готов, он в работе.'],
+    ['en', 'The Nataliya Fillers website is finished and live.'],
+    ['ru', 'Сайт Nataliya Fillers готов и уже работает.'],
+    ['uk', 'Сайт Nataliya Fillers готовий і вже працює.'],
+    ['en', "Nataliya Fillers is Olga's first client website, and it's live. You can open it from the Work panel."],
     ['en', 'For the three website packages, you can report defects in the agreed work for 30 days after launch.'],
   ];
   for (const [lang, reply] of ok) test(`passes: ${reply}`, () => expect(check(reply, lang).problems).toEqual([]));
@@ -206,7 +212,7 @@ test.describe('findings from the second real-model test', () => {
   const ok = [
     ['en', "The other projects on the site, like Enrolla, are Olga's own work and demos."],
     ['en', "Enrolla is one of Olga's own projects, with a live demo on the site."],
-    ['en', 'Nataliya Fillers is the first client website Olga is building, and it is in progress.'],
+    ['en', 'Nataliya Fillers is the first client website Olga built, and it is finished and live.'],
     ['en', 'Clients talk to Olga directly from the first conversation to launch.'],
     ['en', 'If you are an existing client, your project terms are whatever you agreed with Olga.'],
     // the discount answer: what the published pricing says, without a policy of ASBO's own

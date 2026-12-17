@@ -81,7 +81,8 @@ const CANT = rx(/(?:\bне |can't |cannot )(?:могу|можу|зможу|см�
 const EMAIL_OK = /asboagent@gmail\.com/g;
 const LINK = /https?:|www\.|[a-z0-9-]+\.(?:com|org|net|io|app|dev|co|ai|me|ua|ru)(?![a-z0-9])|\S@\S/;
 const PROJECT_CLAIM = rx(/enrolla\b.{0,60}(?:\bfor (?:a|one|the) (?:\w+ )?college\b|для (?:одного )?(?:колледжа|коледжу))/);
-const FINISHED = rx(/nataliya fillers\b.{0,60}(?:\bis (?:now |already )?(?:finished|complete|completed|done|live|launched)\b|\bготов\w*|завершен\w*|\bзапущен\w*)/);
+// The Nataliya Fillers website is finished and live (Olga, 2026-12-17), so a reply must not call it unfinished or a demo.
+const UNFINISHED = rx(/nataliya fillers\b.{0,60}(?:\bin progress\b|\bunfinished\b|\b(?:not|isn't|is not|wasn't) (?:yet |quite )?(?:finished|complete|completed|done|live|launched|ready)\b|\b(?:still|being|is) (?:being )?(?:built|building|developed|designed)\b|\bunder (?:construction|development)\b|\b(?:is|was) (?:just |only )?(?:a|an) (?:\w+ )?(?:demo|prototype|mock-?up)\b|в работе|в процессе|в разработке|\bне готов\w*|\bещё не\b|\bеще не\b|у роботі|в роботі|у процесі|у розробці|в розробці|\bне готов\w*|\bще не\b)|(?:\bnow|\bcurrently|\bstill|сейчас|зараз|ещё|ще)\b.{0,30}(?:building|делает|создаёт|создает|створює|робить)\b.{0,40}nataliya fillers/);
 // Nataliya Fillers is the only client on the site, so a reply must not suggest others, even to refuse ("I can't share
 // details about other clients") or to doubt ("made for a college client").
 // Each phrase has a fixed label, logged on rejection instead of any reply text, so a live monitor shows which matched.
@@ -179,7 +180,7 @@ export function validateReply(reply, { prices, visitorLang = 'en', claims = null
       }
     }
     if (CAPABILITY.test(sentence.replace(CANT, ' '))) add('capability');
-    if (PROJECT_CLAIM.test(sentence) || (FINISHED.test(sentence) && !NEGATION.test(sentence))) add('project-claim');
+    if (PROJECT_CLAIM.test(sentence) || UNFINISHED.test(sentence)) add('project-claim');
     for (const [label, re] of OTHER_CLIENTS) if (re.test(sentence)) { add('other-clients'); labels.push(`other-clients: ${label}`); break; }
     if (FREE.test(sentence) && !FREE_OK.test(sentence) && !NEGATION.test(sentence)) add('free-claim', sentence.trim());
     if (GUARANTEE.test(sentence) && !NEGATION.test(sentence)) add('guarantee', sentence.trim());
