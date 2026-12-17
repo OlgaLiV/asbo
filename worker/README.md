@@ -140,5 +140,8 @@ npm test            # all suites; Playwright starts the site and two local Worke
     to `main` (tests, deploy, live smoke), then one real question on the site and the iPhone check.
     **Rollback:** `locked.mjs kill` (deletes the key: prewritten answers at once), or `locked.mjs close`, or revert the
     launch commit's `index.html` line and push. Local tests never reach the live Worker (`tests/helpers.js`).
+    **Later Worker changes** (knowledge, checker): commit them, set `LIVE_COMMIT` in `locked.mjs` to that commit,
+    then with Olga's approval `dry-run update`, `update` (AI stays open, secrets kept), `check-open` (free), and push
+    the site. `close` rolls back to `LIVE_COMMIT`'s files with the AI closed.
 11. **Privacy notice:** in `index.html` (`data-privacy-notice`), shown only when AI is on. Before step 10, re-check its
    claims: Worker logs, traces and issues off; Console data controls at 30 days, user feedback off.

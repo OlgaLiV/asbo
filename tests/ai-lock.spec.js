@@ -100,6 +100,11 @@ test.describe('protected-deploy scripts', () => {
     // going live: the reviewed launch commit, open only through `open`, test token removed, a free check and a rollback
     expect(s).toContain("const LAUNCH_COMMIT = '81caa6b'");
     expect(s).toContain("checkFiles(LAUNCH_COMMIT, 'open')");
+    // later updates of the open Worker: only the reviewed LIVE_COMMIT, secrets kept, rollback to the same files
+    expect(s).toContain("const LIVE_COMMIT = '8aac79f'");
+    expect(s).toMatch(/step === 'update'\) \{\n  checkFiles\(LIVE_COMMIT, 'open'\)/);
+    expect(s).toMatch(/step === 'close'\) \{\n  checkFiles\(LIVE_COMMIT, 'open'\)/);
+    expect(s).toContain("fail('a TEST_TOKEN is stored; it should not exist after launch')");
     expect(s).toContain("'secret', 'delete', 'TEST_TOKEN'");
     expect(s).toContain("rmSync(TOKEN_FILE)");
     expect(s).toContain("withClosedConfig(['deploy', '--message', 'rollback: closed'])");

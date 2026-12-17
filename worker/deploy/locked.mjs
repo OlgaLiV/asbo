@@ -15,8 +15,12 @@
 //                                                   then deletes TEST_TOKEN and the local token file (no longer needed)
 //   node worker/deploy/locked.mjs check-open        free checks only (no model call, no reply slot): the lock is open,
 //                                                   other websites are still refused, test routes are off
-//   node worker/deploy/locked.mjs close             rollback: redeploys the same files with AI_ACCESS "closed"; with
-//                                                   no TEST_TOKEN stored, nothing is answered by the model
+//   node worker/deploy/locked.mjs close             rollback: redeploys LIVE_COMMIT's files with AI_ACCESS "closed";
+//                                                   with no TEST_TOKEN stored, nothing is answered by the model
+// Updating the live (open) Worker after launch (Olga's approval for each):
+//   node worker/deploy/locked.mjs dry-run update    builds LIVE_COMMIT's upload locally; uploads nothing
+//   node worker/deploy/locked.mjs update            uploads LIVE_COMMIT's Worker, still AI_ACCESS "open"; secrets kept,
+//                                                   their names must be the same afterwards; then check-open
 // The token is kept only in TOKEN_FILE (outside the repo, owner-only) and the Worker secret. It is sent only in the
 // x-asbo-test-token header, never in an address, a command line, the site or a log; any output is cleaned of it.
 import { spawnSync } from 'node:child_process';
@@ -28,6 +32,7 @@ import path from 'node:path';
 const NAME = 'asbo-chat';
 const COMMIT = 'c402bf9';
 const LAUNCH_COMMIT = '81caa6b'; // set to the reviewed launch commit before `open`
+const LIVE_COMMIT = '8aac79f'; // the reviewed Worker files now meant to be live (update, close); Nataliya Fillers finished
 const URL_CHAT = 'https://asbo-chat.asboagent.workers.dev/chat';
 const ORIGIN = 'https://asboagent.com';
 const TOKEN_FILE = path.join(homedir(), '.config/asbo/asbo-test-token');
@@ -84,13 +89,14 @@ if (step === 'status') {
   console.log('site AI endpoint:', /name="asbo-ai-endpoint" content=""/.test(readFileSync('index.html', 'utf8')) ? 'empty (AI off on the site)' : 'NOT EMPTY');
   console.log('local token file:', existsSync(TOKEN_FILE) ? 'present' : 'none');
 } else if (step === 'dry-run') {
-  const launch = ['open', 'close'].includes(process.argv[3]);
-  if (launch) checkFiles(LAUNCH_COMMIT, 'open'); else checkFiles();
+  const launch = ['open', 'close', 'update'].includes(process.argv[3]);
+  const reviewed = process.argv[3] === 'open' ? LAUNCH_COMMIT : LIVE_COMMIT;
+  if (launch) checkFiles(reviewed, 'open'); else checkFiles();
   const args = ['deploy', '--dry-run', '--outdir', path.join(homedir(), '.config/asbo/dry-run')];
   const d = process.argv[3] === 'close' ? withClosedConfig(args) : wrangler(args);
   console.log(d.out.split('\n').filter((l) => /Total Upload|env\.|Durable|AI_ACCESS|ORIGINS|PRICES|MODEL|DAILY|MINUTE|dry-run/i.test(l)).join('\n'));
   if (!d.ok) fail('dry run failed');
-  console.log(`dry run of ${launch ? LAUNCH_COMMIT : COMMIT}: files and settings as reviewed; nothing uploaded`);
+  console.log(`dry run of ${launch ? reviewed : COMMIT}: files and settings as reviewed; nothing uploaded`);
 } else if (step === 'deploy') {
   checkFiles();
   const before = secretNames().join(', ');
@@ -174,8 +180,20 @@ if (step === 'status') {
   }
   console.log(bad ? `FAILED: ${bad} check(s)` : 'open for asboagent.com only; no model call was made');
   process.exitCode = bad ? 1 : 0;
+} else if (step === 'update') {
+  checkFiles(LIVE_COMMIT, 'open');
+  const before = secretNames();
+  if (before.includes('TEST_TOKEN')) fail('a TEST_TOKEN is stored; it should not exist after launch');
+  if (!['ANTHROPIC_API_KEY', 'INTERNAL_TERMS', 'VISITOR_SALT'].every((n) => before.includes(n))) fail(`secrets missing: ${before.join(', ')}`);
+  const d = wrangler(['deploy', '--message', `update ${LIVE_COMMIT}`]);
+  console.log(d.out.split('\n').filter((l) => /Uploaded|Deployed|Version ID|AI_ACCESS|https:/.test(l)).join('\n'));
+  if (!d.ok) fail('deploy failed (the previous version stays live)');
+  const after = secretNames();
+  console.log(`secret names ${before.join(', ') === after.join(', ') ? 'unchanged' : 'CHANGED'}: ${after.join(', ')}`);
+  if (before.join(', ') !== after.join(', ')) fail('secret names changed; run kill if unsure');
+  console.log('next: check-open');
 } else if (step === 'close') {
-  checkFiles(LAUNCH_COMMIT, 'open'); // the same reviewed files, only the setting changes; if this stops, run kill
+  checkFiles(LIVE_COMMIT, 'open'); // the same reviewed files, only the setting changes; if this stops, run kill
   const d = withClosedConfig(['deploy', '--message', 'rollback: closed']);
   console.log(d.out.split('\n').filter((l) => /Uploaded|Deployed|Version ID|AI_ACCESS|https:/.test(l)).join('\n'));
   if (!d.ok) fail('deploy failed; run kill to stop the model at once');
@@ -212,6 +230,6 @@ if (step === 'status') {
   }
   console.log('secret names now:', secretNames().join(', '), '| also disable the key in the Anthropic Console');
 } else {
-  console.log('Steps: status, dry-run, deploy, check-closed, open, check-open, close, remove-old-key, set-token, check-token, kill (see the top of this file)');
+  console.log('Steps: status, dry-run, deploy, check-closed, open, update, check-open, close, remove-old-key, set-token, check-token, kill (see the top of this file)');
   process.exitCode = 1;
 }
