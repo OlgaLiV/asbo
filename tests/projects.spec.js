@@ -18,9 +18,6 @@ test('@smoke the Nataliya Fillers card links to the live site, with no "in progr
   await expect(link).toHaveAttribute('href', LIVE_SITE);
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(link).toHaveAttribute('rel', /noopener/);
-  // the same style as Enrolla's "live demo" link in the line above the title
-  const style = (l) => l.evaluate((a) => { const s = getComputedStyle(a); return [s.color, s.fontFamily, s.fontSize]; });
-  expect(await style(link)).toEqual(await style(panel(page, 'work').getByRole('link', { name: 'live demo ↗' })));
   await expect(card).toContainText('client website');
   expect(await page.locator('body').textContent()).not.toMatch(UNFINISHED);
   // the other projects stay Olga's own work: still exactly one client website
@@ -36,6 +33,34 @@ test('the classic page links to the live site and drops the draft status', async
   await expect(link).toHaveAttribute('href', LIVE_SITE);
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(project).not.toContainText(/in progress|awaiting/i);
+});
+
+// Enrolla isn't Olga's work and was removed (Olga, 2026-12-29): no mention, link or image of it may come back.
+test('@smoke the site shows three projects, numbered 01-03, and never mentions Enrolla', async ({ page }) => {
+  await gotoReady(page);
+  expect(await page.content()).not.toMatch(/enroll?a\b/i);
+  await navClick(page, 'work');
+  const work = panel(page, 'work');
+  await expect(work.locator('article h3')).toHaveText(['AI Studio by Olga', 'Nataliya Fillers', 'Real estate lead assistant', 'Enquiry reply assistant']);
+  const nums = (await work.locator('article .meta').allTextContents()).map((t) => t.slice(0, 2)).filter((t) => /\d/.test(t));
+  expect(nums).toEqual(['01', '02', '03']);
+  // the last card fills the row, so there is no empty grid cell
+  const [grid, last] = await Promise.all([work.locator('.projects').boundingBox(), work.locator('.projects > article').last().boundingBox()]);
+  expect(Math.abs(grid.width - last.width)).toBeLessThan(2);
+});
+
+test('the classic page has three projects, numbered 01-03, and never mentions Enrolla', async ({ page }) => {
+  await page.goto('classic/');
+  expect(await page.content()).not.toMatch(/enroll?a\b/i);
+  await expect(page.locator('.project-meta span:first-child')).toHaveText(['01', '02', '03']);
+});
+
+test('asked about Enrolla, ASBO\'s fixed answers don\'t mention it', async ({ page }) => {
+  await gotoReady(page);
+  await page.locator('.pillnav [data-open="terminal"]').click();
+  for (const q of ['did olga build enrolla?', 'enrolla', 'расскажи про enrolla']) {
+    expect(await ask(page, q)).not.toMatch(/enroll?a\b/i);
+  }
 });
 
 test.describe('ASBO fixed answers (AI off) call the site finished and offer the link', () => {

@@ -105,22 +105,11 @@ window.ASBO_INTENTS = {
       id: 'projects',
       keys: { en: ['built', 'build', 'project', 'portfolio', 'made', 'case'], ru: ['проект', 'сделал', 'портфолио', 'кейс'], uk: ['проєкт', 'проект', 'зробил', 'створил', 'портфоліо', 'кейс'] },
       answer: {
-        en: "Olga has built her studio's own website and mobile app, Enrolla (an admissions CRM with a live demo) and a real estate lead assistant prototype. Her first client website, for Tampa Bay realtor Nataliya Fillers, is finished and live.",
-        ru: 'Ольга сделала сайт и мобильное приложение своей студии, Enrolla (CRM для приёма студентов с живым демо) и прототип ассистента для агентства недвижимости. Её первый клиентский сайт, для риелтора Nataliya Fillers из Тампа-Бэй, готов и уже работает.',
-        uk: 'Ольга створила сайт і мобільний застосунок своєї студії, Enrolla (CRM для вступної кампанії з живим демо) і прототип асистента для агенції нерухомості. Її перший клієнтський сайт, для рієлторки Nataliya Fillers з Тампа-Бей, готовий і вже працює.',
+        en: "Olga has built her studio's own website and mobile app, and a real estate lead assistant prototype. Her first client website, for Tampa Bay realtor Nataliya Fillers, is finished and live.",
+        ru: 'Ольга сделала сайт и мобильное приложение своей студии и прототип ассистента для агентства недвижимости. Её первый клиентский сайт, для риелтора Nataliya Fillers из Тампа-Бэй, готов и уже работает.',
+        uk: 'Ольга створила сайт і мобільний застосунок своєї студії та прототип асистента для агенції нерухомості. Її перший клієнтський сайт, для рієлторки Nataliya Fillers з Тампа-Бей, готовий і вже працює.',
       },
       go: 'work',
-    },
-    {
-      id: 'enrolla',
-      keys: { en: ['enrolla', 'crm', 'college', 'admission'], ru: ['enrolla', 'колледж', 'приём студ', 'прием студ'], uk: ['enrolla', 'коледж', 'вступ'] },
-      answer: {
-        en: "Enrolla puts every college enquiry in one queue and gives it to one counsellor within seconds. First replies are drafted from the programme table, and reminders stop the moment the student replies. It's checked with automated end-to-end tests.",
-        ru: 'Enrolla собирает все заявки колледжа в одну очередь и за секунды передаёт каждую одному консультанту. Первые ответы составляются из таблицы программ, а напоминания останавливаются, как только студент ответил. Всё проверено автоматическими сквозными тестами.',
-        uk: 'Enrolla збирає всі заявки коледжу в одну чергу й за секунди передає кожну одному консультантові. Перші відповіді складаються з таблиці програм, а нагадування зупиняються, щойно студент відповів. Усе перевірено автоматичними наскрізними тестами.',
-      },
-      link: 'https://enrolla-five.vercel.app',
-      linkLabel: 'open_live_demo ↗',
     },
     {
       id: 'nataliya',

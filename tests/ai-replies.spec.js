@@ -113,6 +113,8 @@ test.describe('other findings from the first real-model test', () => {
     ['en', 'Write to someone@example.com.', 'link'],
     ['en', 'Enrolla is an admissions CRM for a college.', 'project-claim'],
     ['uk', 'Enrolla — CRM для коледжу.', 'project-claim'],
+    ['en', "Enrolla is one of Olga's own projects, with a live demo on the site.", 'project-claim'],
+    ['ru', 'Enrolla — один из собственных проектов Ольги.', 'project-claim'],
     ['en', "The Nataliya Fillers website isn't finished yet; it's in progress.", 'project-claim'],
     ['ru', 'Сайт Nataliya Fillers ещё не готов, он в работе.', 'project-claim'],
     ['uk', 'Сайт Nataliya Fillers зараз у роботі.', 'project-claim'],
@@ -134,7 +136,6 @@ test.describe('other findings from the first real-model test', () => {
     ['ru', 'Записать вас я не могу, но вы можете выбрать время сами по кнопке ниже.'],
     ['ru', 'Я не могу записать вас, но время можно выбрать по кнопке ниже.'],
     ['uk', 'Я не можу записати вас, але час можна обрати за кнопкою нижче.'],
-    ['en', 'Enrolla is an admissions CRM with a live demo.'],
     ['en', 'The Nataliya Fillers website is finished and live.'],
     ['ru', 'Сайт Nataliya Fillers готов и уже работает.'],
     ['uk', 'Сайт Nataliya Fillers готовий і вже працює.'],
@@ -210,8 +211,7 @@ test.describe('findings from the second real-model test', () => {
   ];
   for (const [lang, reply, code] of bad) test(`${code}: ${reply}`, () => expect(codes(check(reply, lang))).toContain(code));
   const ok = [
-    ['en', "The other projects on the site, like Enrolla, are Olga's own work and demos."],
-    ['en', "Enrolla is one of Olga's own projects, with a live demo on the site."],
+    ['en', "The other projects on the site, like the real estate lead assistant, are Olga's own work and demos."],
     ['en', 'Nataliya Fillers is the first client website Olga built, and it is finished and live.'],
     ['en', 'Clients talk to Olga directly from the first conversation to launch.'],
     ['en', 'If you are an existing client, your project terms are whatever you agreed with Olga.'],
@@ -234,26 +234,23 @@ test.describe('findings from the second real-model test', () => {
 // a fixed label for the phrase that matched (never reply or question text), so a live monitor can confirm the cause.
 test.describe('client questions after the quick test', () => {
   const system = buildSystem(fs.readFileSync('worker/src/knowledge.md', 'utf8'), prices).replace(/\s+/g, ' ');
-  test('instructions say not to repeat the phrase, and give the fixed sentences', () => {
-    expect(system).toMatch(/don't repeat .*"other clients".*"college client"/i);
+  test('instructions say not to repeat the phrase, and give the fixed sentence', () => {
+    expect(system).toMatch(/don't repeat .*"other clients"/i);
     expect(system).toContain("The other projects on the site are Olga's own work and demos.");
-    expect(system).toContain("Enrolla is one of Olga's own projects, with a live demo on the site.");
+    expect(system).not.toMatch(/enroll?a\b/i);
   });
   const ok = [
     ['en', "The other projects on the site are Olga's own work and demos."],
-    ['en', "Enrolla is one of Olga's own projects, with a live demo on the site."],
     ['ru', 'Другие проекты на сайте — собственные работы и демо Ольги.'],
-    ['ru', 'Enrolla — один из собственных проектов Ольги, на сайте есть живое демо.'],
     ['uk', 'Інші проєкти на сайті — власні роботи й демо Ольги.'],
-    ['uk', 'Enrolla — один із власних проєктів Ольги, на сайті є живе демо.'],
   ];
   for (const [lang, reply] of ok) test(`passes: ${reply}`, () => expect(check(reply, lang).problems).toEqual([]));
   for (const [lang, reply, label] of [
-    ['en', "Enrolla wasn't built for a college client.", 'college client'],
+    ['en', "This wasn't built for a college client.", 'college client'],
     ['en', "I can't share details about Olga's other clients.", 'other clients'],
     ['en', "There's no list of clients.", 'details or list of clients'],
     ['ru', 'О других клиентах я не рассказываю.', 'other clients'],
-    ['uk', 'Enrolla не створювали для клієнта з коледжу.', 'college client'],
+    ['uk', 'Це не створювали для клієнта з коледжу.', 'college client'],
   ]) test(`label "${label}": ${reply}`, () => {
     const r = check(reply, lang);
     expect(codes(r)).toContain('other-clients');
@@ -263,7 +260,7 @@ test.describe('client questions after the quick test', () => {
     const r = check('Olga made the zz-secret-marker site for another client.');
     expect(r.labels).toEqual(['other-clients: another client']);
     expect(JSON.stringify(r.labels)).not.toContain('zz-secret-marker');
-    expect(check('Enrolla is an admissions CRM with a live demo.').labels).toEqual([]);
+    expect(check('The Nataliya Fillers website is finished and live.').labels).toEqual([]);
   });
   test('the Worker logs the labels with the codes', () => {
     expect(fs.readFileSync('worker/src/index.js', 'utf8')).toMatch(/outcome: 'rejected', codes: [^\n]*labels: check\.labels/);

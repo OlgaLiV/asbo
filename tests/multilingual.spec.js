@@ -48,7 +48,7 @@ for (const l of ['en', 'ru', 'uk']) {
   test(`${l}: projects question is answered in the same language`, async ({ page }) => {
     const a = await ask(page, Q.projects[l]);
     expect(lang(a), `reply: ${a}`).toBe(l);
-    expect(a).toMatch(/Enrolla/i);
+    expect(a).toMatch(/Nataliya Fillers/);
   });
 
   test(`${l}: unknown question gets a fallback in the same language`, async ({ page }) => {

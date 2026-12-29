@@ -52,6 +52,7 @@ jobs:
         run: |
           mkdir _site
           cp -R index.html asbo.css asbo.js asbo-intents.js services.css services.js services.json assets classic _site/
+          rm _site/assets/enrolla-dashboard.jpg # kept in the repo as a source file, not shown on the site
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

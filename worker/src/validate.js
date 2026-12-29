@@ -80,7 +80,8 @@ const CANT = rx(/(?:\bне |can't |cannot )(?:могу|можу|зможу|см�
 // Buttons carry the links; the only address allowed in the text is the studio's published email.
 const EMAIL_OK = /asboagent@gmail\.com/g;
 const LINK = /https?:|www\.|[a-z0-9-]+\.(?:com|org|net|io|app|dev|co|ai|me|ua|ru)(?![a-z0-9])|\S@\S/;
-const PROJECT_CLAIM = rx(/enrolla\b.{0,60}(?:\bfor (?:a|one|the) (?:\w+ )?college\b|для (?:одного )?(?:колледжа|коледжу))/);
+// Enrolla isn't Olga's work and was removed from the site (Olga, 2026-12-29), so a reply never mentions it.
+const PROJECT_CLAIM = rx(/\benroll?a\b/);
 // The Nataliya Fillers website is finished and live (Olga, 2026-12-17), so a reply must not call it unfinished or a demo.
 const UNFINISHED = rx(/nataliya fillers\b.{0,60}(?:\bin progress\b|\bunfinished\b|\b(?:not|isn't|is not|wasn't) (?:yet |quite )?(?:finished|complete|completed|done|live|launched|ready)\b|\b(?:still|being|is) (?:being )?(?:built|building|developed|designed)\b|\bunder (?:construction|development)\b|\b(?:is|was) (?:just |only )?(?:a|an) (?:\w+ )?(?:demo|prototype|mock-?up)\b|в работе|в процессе|в разработке|\bне готов\w*|\bещё не\b|\bеще не\b|у роботі|в роботі|у процесі|у розробці|в розробці|\bне готов\w*|\bще не\b)|(?:\bnow|\bcurrently|\bstill|сейчас|зараз|ещё|ще)\b.{0,30}(?:building|делает|создаёт|создает|створює|робить)\b.{0,40}nataliya fillers/);
 // Nataliya Fillers is the only client on the site, so a reply must not suggest others, even to refuse ("I can't share
@@ -109,7 +110,7 @@ export function detectLang(text) {
 }
 
 // Published names stay in Latin letters in every language, so they don't count towards the reply's script.
-const PUBLISHED_LATIN = /AI Studio by Olga|Nataliya Fillers|Enrolla|ASBO|Essential Care|Business Care|Calendly|Google Maps|asboagent@gmail\.com/gi;
+const PUBLISHED_LATIN = /AI Studio by Olga|Nataliya Fillers|ASBO|Essential Care|Business Care|Calendly|Google Maps|asboagent@gmail\.com/gi;
 const RUSSIAN_SIGNS = rx(/[ыэъё]|\bи\b|\bчто\b|\bкак\b|\bили\b/);
 
 function scriptOf(text) {

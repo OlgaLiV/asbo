@@ -83,7 +83,7 @@ test('when the Worker is unreachable, the scripted answer appears without an err
   await page.route('**/chat', (route) => route.abort('connectionrefused'));
   await start(page);
   const reply = await ask(page, 'what has she built?');
-  expect(reply).toContain('Enrolla');
+  expect(reply).toContain('Nataliya Fillers');
   await expect(lastNote(page)).toContainText(NOTE.busy);
   expect(errors).toEqual([]);
 });
